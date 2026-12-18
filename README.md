@@ -1,105 +1,178 @@
-# Azure Retail Data Engineering Project
+# AdventureWorks End-to-End Data Engineering Project
+
+An end-to-end data engineering project built using **Azure Data Lake Storage Gen2, Azure Databricks, PySpark, Delta Lake, Databricks SQL, and Microsoft Power BI**.
+
+This project demonstrates how raw business data can be ingested, transformed, validated, and modelled into analytical datasets to support business reporting and decision-making.
+
+---
 
 ## Project Overview
 
-This project implements an end-to-end Retail Data Engineering solution using Microsoft Azure services and Power BI.
+The project implements a Medallion Architecture consisting of three data layers:
 
-The main objective is to collect retail data from multiple sources, process and transform it through a Medallion Architecture (Bronze, Silver, and Gold), and create an interactive Power BI dashboard to analyze sales performance.
+- **Bronze Layer:** Ingests raw AdventureWorks datasets into Delta format.
+- **Silver Layer:** Cleans, transforms, and standardizes the ingested data.
+- **Gold Layer:** Builds business-ready dimension and fact tables for analytical reporting.
+
+The Gold layer is used to create business metrics, SQL queries, and interactive dashboards.
+
+## Architecture
+
+```text
+AdventureWorks Source Data
+          |
+          v
+Azure Data Lake Storage Gen2
+          |
+          v
+     Bronze Layer
+   (Raw Delta Data)
+          |
+          v
+     Silver Layer
+(Cleansed & Transformed)
+          |
+          v
+      Gold Layer
+ (Fact & Dimension Tables)
+          |
+          v
+     Databricks SQL
+  (Business Analysis)
+          |
+          v
+    Metric Views
+          |
+          v
+   Power BI Dashboard
+```
+
+**Orchestration:** Databricks Workflows automate the Bronze → Silver → Gold pipeline.
 
 ## Technologies Used
 
-- Azure Data Factory (ADF)
-- Azure Data Lake Storage Gen2 (ADLS)
-- Azure Databricks
-- Apache Spark / PySpark
-- Azure SQL Database
-- Power BI
-- GitHub
+| Technology | Purpose |
+|---|---|
+| Azure Data Lake Storage Gen2 | Cloud data storage |
+| Azure Databricks | Data engineering and processing |
+| PySpark | Data ingestion and transformation |
+| Delta Lake | Reliable data storage |
+| Unity Catalog | Data governance and table management |
+| Databricks SQL | Business queries and analysis |
+| Metric Views | Reusable business metrics |
+| Microsoft Power BI | Interactive data visualization |
+| Databricks Workflows | Pipeline orchestration |
 
-## Project Architecture
+## Data Processing
 
-The project follows the Medallion Architecture:
+### 1. Bronze Layer
 
-**1. Bronze Layer**
-- Extracts data from Azure SQL Database and a GitHub API.
-- Uses Azure Data Factory for data ingestion.
-- Stores raw data in Azure Data Lake Storage Gen2.
+- Ingested 10 source datasets.
+- Stored data in Delta format.
+- Added ingestion metadata:
+  - `_ingestion_date`
+  - `_source_file`
+  - `_batch_id`
 
-**2. Silver Layer**
-- Processes raw data using Azure Databricks and PySpark.
-- Handles missing values and duplicates.
-- Performs data cleaning and standardization.
-- Joins transactions with products, stores, and customers.
-- Stores cleaned data in Delta format.
+### 2. Silver Layer
 
-**3. Gold Layer**
-- Aggregates retail sales data.
-- Calculates total sales, total quantity sold, and transaction counts.
-- Creates a business-ready sales summary for reporting.
+- Cleaned and standardized source data.
+- Combined yearly sales datasets into a unified sales table.
+- Prepared data for analytical modelling.
 
-**4. Power BI**
-- Connects to the Gold layer.
-- Displays sales KPIs and interactive visualizations.
-- Provides filters for location, category, and date.
+### 3. Gold Layer
+
+Created six analytical tables:
+
+**Dimension Tables**
+- `gold_dim_date`
+- `gold_dim_customer`
+- `gold_dim_product`
+- `gold_dim_territory`
+
+**Fact Tables**
+- `gold_fact_sales`
+- `gold_fact_returns`
+
+Implemented business calculations including:
+- Extended Revenue
+- Extended Cost
+- Gross Profit
+- Return Value
+
+## Business Analysis
+
+The following business analyses were developed using Databricks SQL:
+
+1. Revenue and Profit by Year
+2. Revenue by Product Category
+3. Return Rate by Product Category
+4. Top 10 Customers by Revenue
 
 ## Power BI Dashboard
 
-The dashboard includes:
+An interactive Power BI dashboard was developed using the Gold layer tables.
 
-- Total Sales
-- Total Units Sold
-- Total Transactions
-- Average Transaction Value
-- Monthly Sales Trend
-- Sales by Store
-- Sales by Category
-- Top 5 Products by Sales
-- Interactive Location, Category, and Date Filters
+**Dashboard visualizations:**
+- Revenue and Profit by Year
+- Revenue by Category
+- Return Rate by Category
+- Top 10 Customers by Revenue
 
-## Project Results
+The dashboard provides an overview of sales performance, product categories, returns, and customer revenue.
 
-| Metric | Result |
-|---|---:|
-| Total Sales | ₹134,570.74 |
-| Total Units Sold | 101 |
-| Total Transactions | 30 |
-| Distinct Customers | 21 |
-| Products | 10 |
-| Stores | 5 |
-| Customers | 50 |
+## Pipeline Automation
 
-## Repository Structure
+Created a Databricks Workflow named `AdventureWorks_Pipeline_Job`.
+
+The workflow contains three dependent tasks:
+
+1. Bronze Ingestion
+2. Silver Transformation
+3. Gold Build
+
+The pipeline was successfully executed, with all three tasks reporting a successful status.
+
+## Project Structure
 
 ```text
-Azure-Retail-Data-Engineering/
+AdventureWorks-Data-Engineering-Project/
 │
-├── Screenshots/
-│   ├── 01_Azure_SQL.png
-│   ├── 02_ADF_Bronze.png
-│   ├── 03_ADF_Master_Pipeline.png
-│   ├── 04_ADLS_Bronze.png
-│   ├── 05_Databricks_Silver.png
-│   ├── 06_Databricks_Gold.png
-│   ├── 07_PowerBI_Dashboard.png
-│   └── 08_PowerBI_Filters.png
+├── notebooks/
+│   ├── 01_Bronze_Ingestion.py
+│   ├── 02_Silver_Transformations.py
+│   └── 03_Gold_Build.py
 │
-├── Notebooks/
-│   ├── Retail_Data_Transformation.ipynb
-│   ├── Retail_Silver_Transformation.ipynb
-│   └── Retail_Gold_Analysis.ipynb
+├── sql/
+│   └── AdventureWorks_Business_Queries.sql
 │
-└── Retail_Sales_Dashboard.pbix
+├── powerbi/
+│   └── AdventureWorks_Sales_Dashboard.pbix
+│
+├── screenshots/
+│   ├── Bronze_Results.png
+│   ├── Silver_Results.png
+│   ├── Gold_Tables.png
+│   ├── Validation.png
+│   ├── Metric_Views.png
+│   ├── Databricks_Dashboard.png
+│   └── Pipeline_Succeeded.png
+│
+└── README.md
 ```
 
-## Learning Outcomes
+## Key Outcomes
 
-- Understanding Azure Data Engineering workflows.
-- Building data pipelines using Azure Data Factory.
-- Working with Azure Data Lake Storage Gen2.
-- Performing ETL transformations using PySpark.
-- Implementing Medallion Architecture.
-- Creating interactive dashboards using Power BI.
+- Implemented an end-to-end Medallion Architecture.
+- Processed AdventureWorks data using PySpark and Delta Lake.
+- Built a dimensional data model with fact and dimension tables.
+- Developed reusable analytical metrics.
+- Created SQL-based business analysis.
+- Built interactive dashboards using Power BI.
+- Automated the data pipeline using Databricks Workflows.
 
-## Conclusion
+## Author
 
-This project demonstrates an end-to-end retail data engineering workflow, from raw data ingestion to data transformation, aggregation, and business intelligence reporting.
+**AdventureWorks Data Engineering Project**
+
+*Built as a hands-on project to demonstrate cloud data engineering, data transformation, analytical modelling, and business intelligence skills.*
